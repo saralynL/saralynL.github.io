@@ -1,6 +1,6 @@
-# The lac operon
+# saralynL.github.io
 
-A small, interactive teaching model showing how lactose and glucose affect lac operon expression in *E. coli*. It is a dependency-free static website designed to publish with GitHub Pages.
+An interactive teaching model showing how lactose and glucose affect lac operon expression in *E. coli*. It is a dependency-free static website designed to publish with GitHub Pages.
 
 ## Run locally
 
