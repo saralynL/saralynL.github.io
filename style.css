@@ -65,7 +65,7 @@ body {
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #68a277; }
 
 .intro { padding: 82px 0 70px; }
-.eyebrow, .card-index, .range-labels, .diagram-label, .diagram-legend, footer {
+.eyebrow, .card-index, .diagram-label, .diagram-legend, footer {
   font: 10px Consolas, "Courier New", monospace;
   letter-spacing: .1em;
 }
@@ -110,41 +110,15 @@ h2 { margin-bottom: 0; font: 500 26px Georgia, serif; letter-spacing: -.025em; }
 
 .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 27px; }
 .controls { display: grid; align-content: start; gap: 25px; }
-.control-heading { display: flex; justify-content: space-between; align-items: baseline; }
-.control-heading label { font-size: 14px; font-weight: 600; }
-.control-heading output { color: var(--green); font: 12px Consolas, "Courier New", monospace; }
-
-input[type="range"] {
-  width: 100%;
-  height: 5px;
-  margin: 14px 0 8px;
-  border-radius: 9px;
-  background: linear-gradient(to right, var(--green) 0%, var(--green) var(--range), #e3e8df var(--range), #e3e8df 100%);
-  appearance: none;
-  cursor: pointer;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-  width: 16px;
-  height: 16px;
-  border: 3px solid #fbfcf8;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 1.5px var(--green);
-  appearance: none;
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border: 3px solid #fbfcf8;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 1.5px var(--green);
-}
-
-input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-offset: 7px; }
-.range-labels { display: flex; justify-content: space-between; color: #929b91; font-size: 8px; }
+.control-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.control-label { font-size: 14px; font-weight: 600; }
+.toggle-button { display: inline-flex; align-items: center; gap: 9px; padding: 3px; border: 0; color: var(--muted); background: none; font: 10px Consolas, "Courier New", monospace; cursor: pointer; }
+.toggle-track { display: flex; align-items: center; width: 44px; height: 24px; padding: 3px; border-radius: 12px; background: #dce2d8; transition: background .2s ease; }
+.toggle-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #1d292533; transition: transform .2s ease; }
+.toggle-button[aria-pressed="true"] { color: var(--green); }
+.toggle-button[aria-pressed="true"] .toggle-track { background: var(--green); }
+.toggle-button[aria-pressed="true"] .toggle-thumb { transform: translateX(20px); }
+.toggle-button:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 .control-hint { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
 
 .reset-button {
@@ -170,26 +144,22 @@ input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-off
   background: #f0f4ed;
 }
 
-.readout-top { display: flex; justify-content: space-between; align-items: center; }
+.readout-top { display: flex; align-items: center; }
 .readout-top .eyebrow { margin: 0; font-size: 9px; }
-.readout-state { padding: 5px 8px; border-radius: 3px; color: #766b4a; background: #eee9d9; font: 9px Consolas, "Courier New", monospace; letter-spacing: .08em; }
-.expression-number { margin: 14px 0 10px; font: 500 52px/.95 Georgia, serif; letter-spacing: -.05em; }
-.expression-unit { margin-left: 4px; color: #748078; font: 16px Arial, sans-serif; letter-spacing: 0; }
-.meter { height: 5px; overflow: hidden; border-radius: 4px; background: #dce3da; }
-.meter-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s ease; }
+.readout-copy { margin-top: 14px; }
+.expression-result { margin: 0; color: var(--green); font: 500 clamp(24px, 3vw, 32px)/1.12 Georgia, serif; letter-spacing: -.03em; }
 .readout-caption { min-height: 17px; margin-top: 11px; color: #68746d; font-size: 11px; line-height: 1.5; }
 
 .diagram-wrap { margin-top: 28px; padding: 19px 18px 14px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
 .diagram-label { display: flex; justify-content: space-between; color: #8d978d; font-size: 8px; }
 .operon { position: relative; margin-top: 39px; padding-top: 25px; }
 .operon::before { position: absolute; top: 41px; right: 4%; left: 4%; height: 3px; border-radius: 3px; background: #d6ddd4; content: ""; }
-.gene-row { position: relative; display: grid; grid-template-columns: .75fr 1.1fr 1.05fr 1fr 1fr 1fr; gap: 4px; align-items: center; }
+.gene-row { position: relative; display: grid; grid-template-columns: .75fr 1.1fr 1.05fr 1fr 1fr; gap: 4px; align-items: center; }
 .gene-row > div { display: grid; min-height: 39px; place-content: center; text-align: center; font: 8px Consolas, "Courier New", monospace; letter-spacing: .04em; }
 .regulator { color: var(--blue); line-height: 1.4; }
 .promoter, .operator { border: 1px solid #d7ddd4; border-radius: 3px; color: #69756e; background: #f8faf6; }
 .gene { border-radius: 3px; color: #35674f; background: #e4efe5; font-size: 10px !important; }
 .gene-y { color: #6a7750; background: #edf0dc; }
-.gene-a { color: #8a6c45; background: #f3ead9; }
 .protein { position: absolute; z-index: 1; display: grid; place-items: center; border-radius: 50%; font: 8px Consolas, "Courier New", monospace; transition: opacity .25s ease, transform .25s ease; }
 .cap-protein { top: -13px; left: 8%; width: 36px; height: 25px; border-radius: 13px; color: #fff; background: var(--blue); opacity: .15; transform: translateY(13px); }
 .repressor { position: absolute; z-index: 2; top: -15px; left: 35%; display: grid; width: 34px; height: 34px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--orange); box-shadow: 0 0 0 1px #d57949; font: 7px Consolas, "Courier New", monospace; transition: opacity .25s ease, transform .25s ease; }
@@ -228,7 +198,7 @@ footer { display: flex; justify-content: space-between; padding: 18px 0 24px; bo
   .model-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
   .readout { min-height: 170px; }
   .diagram-wrap { padding: 15px 11px 12px; }
-  .gene-row { grid-template-columns: .68fr 1.05fr 1fr .85fr .85fr .85fr; gap: 2px; }
+  .gene-row { grid-template-columns: .68fr 1.05fr 1fr .85fr .85fr; gap: 2px; }
   .gene-row > div { min-height: 35px; font-size: 7px; }
   .gene { font-size: 9px !important; }
   .diagram-legend { flex-wrap: wrap; gap: 9px 13px; font-size: 7px; }
