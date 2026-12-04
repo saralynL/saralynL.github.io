@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f1">
+    <meta name="description" content="Explore how lactose and glucose affect gene expression in the lac operon.">
+    <title>The lac operon | An interactive model</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="The lac operon, home">
+        <span class="brand-mark" aria-hidden="true">lac</span>
+        <span>FIELD NOTES <span class="brand-divider">/</span> MOLECULAR BIOLOGY</span>
+      </a>
+      <span class="header-note"><span class="status-dot"></span> INTERACTIVE STUDY</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span>01</span> &nbsp; GENE REGULATION</p>
+        <h1 id="page-title">A switch that<br>responds to <em>its</em> environment.</h1>
+        <p class="intro-copy">The lac operon helps <i>E. coli</i> use lactose when it’s available. Change what’s in the cell and see how the operon responds.</p>
+        <a class="text-link" href="#how-it-works">A quick guide <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section class="model" aria-labelledby="model-title">
+        <div class="model-heading">
+          <div>
+            <p class="eyebrow">THE CELL, RIGHT NOW</p>
+            <h2 id="model-title">Set the conditions</h2>
+          </div>
+          <span class="model-tag"><span class="status-dot"></span> LIVE MODEL</span>
+        </div>
+
+        <div class="model-grid">
+          <div class="controls">
+            <div class="control">
+              <div class="control-heading">
+                <label for="lactose">Lactose</label>
+                <output id="lactose-value" for="lactose">65%</output>
+              </div>
+              <input id="lactose" type="range" min="0" max="100" value="65">
+              <div class="range-labels"><span>NONE</span><span>AVAILABLE</span></div>
+              <p class="control-hint">Lactose produces allolactose, which binds to the repressor.</p>
+            </div>
+
+            <div class="control">
+              <div class="control-heading">
+                <label for="glucose">Glucose</label>
+                <output id="glucose-value" for="glucose">30%</output>
+              </div>
+              <input id="glucose" type="range" min="0" max="100" value="30">
+              <div class="range-labels"><span>SCARCE</span><span>PLENTIFUL</span></div>
+              <p class="control-hint">When glucose is scarce, CAP helps RNA polymerase transcribe.</p>
+            </div>
+            <button class="reset-button" id="reset" type="button">Reset conditions <span aria-hidden="true">↺</span></button>
+          </div>
+
+          <div class="readout">
+            <div class="readout-top">
+              <span class="eyebrow">PREDICTED EXPRESSION</span>
+              <span class="readout-state" id="expression-state">LOW</span>
+            </div>
+            <div class="expression-number"><span id="expression-value">—</span><span class="expression-unit">%</span></div>
+            <div class="meter" role="meter" aria-label="Predicted lac operon expression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expression-meter">
+              <span class="meter-fill" id="meter-fill"></span>
+            </div>
+            <div class="readout-caption" id="expression-caption" aria-live="polite">Adjust the conditions to see what happens.</div>
+          </div>
+        </div>
+
+        <div class="diagram-wrap">
+          <div class="diagram-label"><span>DNA</span><span>THE LAC OPERON</span></div>
+          <div class="operon" id="operon">
+            <div class="protein cap-protein" id="cap-protein" aria-hidden="true">CAP</div>
+            <div class="repressor" id="repressor" aria-hidden="true"><span>REP</span></div>
+            <div class="gene-row">
+              <div class="regulator">CAP<br>site</div>
+              <div class="promoter">PROMOTER</div>
+              <div class="operator">OPERATOR</div>
+              <div class="gene gene-z">lacZ</div>
+              <div class="gene gene-y">lacY</div>
+              <div class="gene gene-a">lacA</div>
+              <span class="transcription-arrow" aria-hidden="true">→</span>
+            </div>
+          </div>
+          <div class="diagram-legend">
+            <span><i class="legend-swatch repressor-swatch"></i> Repressor</span>
+            <span><i class="legend-swatch cap-swatch"></i> CAP activator</span>
+            <span class="diagram-status" id="diagram-status">Repressor bound</span>
+          </div>
+        </div>
+
+        <p class="model-disclaimer">A simplified teaching model—not a quantitative prediction of gene expression in a real cell.</p>
+      </section>
+
+      <section class="guide" id="how-it-works" aria-labelledby="guide-title">
+        <div class="guide-heading">
+          <p class="eyebrow"><span>02</span> &nbsp; THE SHORT VERSION</p>
+          <h2 id="guide-title">Two signals. One operon.</h2>
+        </div>
+        <div class="guide-cards">
+          <article class="guide-card">
+            <span class="card-index">A / LACTOSE</span>
+            <h3>Unlock the operator</h3>
+            <p>Without lactose, the repressor sits on the operator and blocks transcription. Allolactose binds the repressor, making it let go.</p>
+          </article>
+          <article class="guide-card">
+            <span class="card-index">B / GLUCOSE</span>
+            <h3>Turn up transcription</h3>
+            <p>When glucose is scarce, cAMP levels rise and the CAP–cAMP complex helps RNA polymerase bind near the promoter.</p>
+          </article>
+          <article class="guide-card">
+            <span class="card-index">C / THE RESULT</span>
+            <h3>Both signals matter</h3>
+            <p>The operon is most active when lactose is available and glucose is scarce. Lactose removes the block; low glucose boosts transcription.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>AN OPEN STUDY GUIDE</span><span>LEARN BY CHANGING THE CONDITIONS</span></footer>
+  </body>
+</html>
