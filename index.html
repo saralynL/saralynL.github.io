@@ -39,22 +39,24 @@
           <div class="controls">
             <div class="control">
               <div class="control-heading">
-                <label for="lactose">Lactose</label>
-                <output id="lactose-value" for="lactose">65%</output>
+                <span class="control-label" id="lactose-label">Lactose</span>
+                <button class="toggle-button" id="lactose" type="button" aria-pressed="true" aria-labelledby="lactose-label lactose-state">
+                  <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                  <span class="toggle-state" id="lactose-state">On</span>
+                </button>
               </div>
-              <input id="lactose" type="range" min="0" max="100" value="65">
-              <div class="range-labels"><span>NONE</span><span>AVAILABLE</span></div>
-              <p class="control-hint">Lactose produces allolactose, which binds to the repressor.</p>
+              <p class="control-hint">Lactose on releases the repressor; lactose off leaves it blocking the operator.</p>
             </div>
 
             <div class="control">
               <div class="control-heading">
-                <label for="glucose">Glucose</label>
-                <output id="glucose-value" for="glucose">30%</output>
+                <span class="control-label" id="glucose-label">Glucose</span>
+                <button class="toggle-button" id="glucose" type="button" aria-pressed="true" aria-labelledby="glucose-label glucose-state">
+                  <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                  <span class="toggle-state" id="glucose-state">On</span>
+                </button>
               </div>
-              <input id="glucose" type="range" min="0" max="100" value="30">
-              <div class="range-labels"><span>SCARCE</span><span>PLENTIFUL</span></div>
-              <p class="control-hint">When glucose is scarce, CAP helps RNA polymerase transcribe.</p>
+              <p class="control-hint">Glucose off raises cAMP, allowing CAP to help RNA polymerase transcribe.</p>
             </div>
             <button class="reset-button" id="reset" type="button">Reset conditions <span aria-hidden="true">↺</span></button>
           </div>
@@ -62,13 +64,11 @@
           <div class="readout">
             <div class="readout-top">
               <span class="eyebrow">PREDICTED EXPRESSION</span>
-              <span class="readout-state" id="expression-state">LOW</span>
             </div>
-            <div class="expression-number"><span id="expression-value">—</span><span class="expression-unit">%</span></div>
-            <div class="meter" role="meter" aria-label="Predicted lac operon expression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expression-meter">
-              <span class="meter-fill" id="meter-fill"></span>
+            <div class="readout-copy" aria-live="polite">
+              <p class="expression-result" id="expression-result">Low level expression</p>
+              <div class="readout-caption" id="expression-caption">Lactose releases the repressor, but glucose limits CAP activation.</div>
             </div>
-            <div class="readout-caption" id="expression-caption" aria-live="polite">Adjust the conditions to see what happens.</div>
           </div>
         </div>
 
@@ -83,7 +83,6 @@
               <div class="operator">OPERATOR</div>
               <div class="gene gene-z">lacZ</div>
               <div class="gene gene-y">lacY</div>
-              <div class="gene gene-a">lacA</div>
               <span class="transcription-arrow" aria-hidden="true">→</span>
             </div>
           </div>
