@@ -58,6 +58,20 @@
               </div>
               <p class="control-hint">Glucose off raises cAMP, allowing CAP to help RNA polymerase transcribe.</p>
             </div>
+
+            <div class="genotype-control">
+              <span class="control-label">Current genotype</span>
+              <div class="genotype-loci" id="genotype-loci" role="group" aria-label="Cell genotype; click an allele to cycle its variant">
+                <button class="genotype-allele" type="button" data-locus="CAP" aria-label="CAP plus allele">CAP+</button>
+                <button class="genotype-allele" type="button" data-locus="I" aria-label="I plus allele">I+</button>
+                <button class="genotype-allele" type="button" data-locus="P" aria-label="P plus allele">P+</button>
+                <button class="genotype-allele" type="button" data-locus="O" aria-label="O plus allele">O+</button>
+                <button class="genotype-allele" type="button" data-locus="Z" aria-label="Z plus allele">Z+</button>
+                <button class="genotype-allele" type="button" data-locus="Y" aria-label="Y plus allele">Y+</button>
+              </div>
+              <p class="control-hint">Click an allele to cycle through its variants.</p>
+            </div>
+
             <button class="reset-button" id="reset" type="button">Reset conditions <span aria-hidden="true">↺</span></button>
           </div>
 
@@ -78,11 +92,14 @@
             <div class="diagram-actions">
               <button class="play-button" id="play-transcription" type="button">
                 <span aria-hidden="true">▶</span>
-                <span id="play-label">Play transcription</span>
+                <span id="play-label">Start animation</span>
               </button>
+              <button class="step-button" id="previous-step" type="button" hidden disabled>← Previous step</button>
+              <button class="step-button" id="next-step" type="button" hidden disabled>Next step →</button>
               <span class="animation-status" id="animation-status" aria-live="polite">Ready to transcribe</span>
             </div>
           </div>
+          <p class="protein-synthesis-note" id="protein-synthesis-note" aria-live="polite" hidden></p>
           <div class="operon" id="operon">
             <div class="protein cap-protein" id="cap-protein" aria-hidden="true">CAP</div>
             <div class="repressor" id="repressor" aria-hidden="true">
@@ -93,18 +110,25 @@
             <span class="nascent-rna" id="nascent-rna" aria-hidden="true"></span>
             <span class="rna-label" id="rna-label" aria-hidden="true">RNA</span>
             <div class="gene-row">
-              <div class="gene gene-i">lacI</div>
-              <div class="regulator">CAP<br>site</div>
-              <div class="promoter">PROMOTER</div>
-              <div class="operator">OPERATOR</div>
+              <div class="gene gene-cap gene-source" id="cap-gene" title="crp encodes the CAP protein">
+                crp
+                <span class="gene-product-arrow" aria-hidden="true">→</span>
+              </div>
+              <div class="gene gene-i gene-source" id="laci-gene" title="lacI encodes repressor I">
+                lacI
+                <span class="gene-product-arrow" aria-hidden="true">→</span>
+              </div>
+              <div class="regulator" id="cap-site">CAP<br>site</div>
+              <div class="promoter" id="promoter">PROMOTER</div>
+              <div class="operator" id="operator">OPERATOR</div>
               <div class="gene gene-z">lacZ</div>
-              <div class="gene gene-y">lacY</div>
+              <div class="gene gene-y" id="gene-y">lacY</div>
               <span class="transcription-arrow" aria-hidden="true">→</span>
             </div>
           </div>
           <div class="diagram-legend">
             <span><i class="legend-swatch repressor-swatch"></i> Repressor I</span>
-            <span><i class="legend-swatch cap-swatch"></i> CAP activator</span>
+            <span><i class="legend-swatch cap-swatch"></i> CAP activator (crp)</span>
             <span><i class="legend-swatch allolactose-swatch"></i> Allolactose</span>
             <span class="diagram-status" id="diagram-status">Repressor bound</span>
           </div>
