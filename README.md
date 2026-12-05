@@ -17,4 +17,6 @@ GitHub Pages will publish the site at `https://<your-username>.github.io/<reposi
 
 ## About the model
 
-The sliders drive a deliberately simplified model: lactose reduces repressor binding, while scarce glucose increases CAP activation. Expression is shown as a relative conceptual score, not as a calibrated prediction of real cells.
+The lactose and glucose switches drive a deliberately simplified model: lactose reduces repressor binding, while scarce glucose increases CAP activation. Expression categories are conceptual, not calibrated predictions of real cells; nonfunctional lacY or lacZ alleles show no expression of their respective products.
+
+The merozygote section starts with an editable chromosome and can add a plasmid copy with its own genotype. Both DNA strands appear in one diagram and follow one shared step-by-step animation; functional CAP or repressor I can visibly move in trans between copies, while promoter/operator alleles act on their own DNA copy. Overall lacZ/lacY expression combines functional output across active copies so a plasmid allele can complement a chromosome mutation.

@@ -26,7 +26,7 @@
         <a class="text-link" href="#how-it-works">A quick guide <span aria-hidden="true">↓</span></a>
       </section>
 
-      <section class="model" aria-labelledby="model-title">
+      <section class="model" id="model" aria-labelledby="model-title">
         <div class="model-heading">
           <div>
             <p class="eyebrow">THE CELL, RIGHT NOW</p>
@@ -175,6 +175,45 @@
             <p>The operon is most active when lactose is available and glucose is scarce. Lactose removes the block; low glucose boosts transcription.</p>
           </article>
         </div>
+      </section>
+
+      <section class="merozygote-section" aria-labelledby="merozygote-title">
+        <div class="guide-heading">
+          <p class="eyebrow"><span>03</span> &nbsp; PARTIAL DIPLOIDS</p>
+          <h2 id="merozygote-title">Test genotypes with a merozygote.</h2>
+        </div>
+        <div class="merozygote-copy">
+          <p>A merozygote (partial diploid) has the chromosome’s genes plus a second copy carried on a plasmid. An editable chromosome is shown by default; add a plasmid below it to compare the two lac operons.</p>
+          <p>Both copies share the same cell conditions, so the lactose and glucose switches stay synchronized. Functional CAP and repressor I can act in trans on either copy; promoter P and operator O act in cis on their own DNA strand. A working lacZ or lacY allele on either active copy can contribute its product.</p>
+          <p class="model-disclaimer">Overall output combines active copies as a simplified conceptual estimate, not a quantitative measurement of cell-wide production.</p>
+        </div>
+        <div class="readout-grid merozygote-readouts" aria-live="polite">
+          <div class="readout">
+            <div class="readout-top">
+              <span class="eyebrow">OVERALL BETA-GALACTOSIDASE EXPRESSION</span>
+            </div>
+            <div class="readout-copy">
+              <p class="expression-result" id="merozygote-beta-gal-expression">Low expression</p>
+              <div class="readout-caption" id="merozygote-beta-gal-caption">Combined output from active chromosome and plasmid copies.</div>
+            </div>
+          </div>
+          <div class="readout">
+            <div class="readout-top">
+              <span class="eyebrow">OVERALL PERMEASE EXPRESSION</span>
+            </div>
+            <div class="readout-copy">
+              <p class="expression-result" id="merozygote-permease-expression">Low expression</p>
+              <div class="readout-caption" id="merozygote-permease-caption">Combined output from active chromosome and plasmid copies.</div>
+            </div>
+          </div>
+        </div>
+        <div id="merozygote-chromosome-container"></div>
+        <div class="plasmid-actions">
+          <button class="play-button" id="add-plasmid" type="button" aria-controls="plasmid-model-container" aria-expanded="false">＋ Add plasmid strand</button>
+          <span id="plasmid-status" aria-live="polite">Add a plasmid to create a partial diploid cell.</span>
+        </div>
+        <div id="plasmid-model-container"></div>
+        <div id="merozygote-diagram-container"></div>
       </section>
     </main>
 

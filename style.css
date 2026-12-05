@@ -229,6 +229,25 @@ h2 { margin-bottom: 0; font: 500 26px Georgia, serif; letter-spacing: -.025em; }
 .guide-card h3 { margin: 17px 0 7px; font: 500 19px Georgia, serif; }
 .guide-card p { margin: 0; color: #758078; font-size: 11px; line-height: 1.7; }
 
+.merozygote-section { padding: 0 0 76px; }
+.merozygote-section .guide-heading { margin-bottom: 18px; }
+.merozygote-copy { max-width: 760px; color: #68746d; font-size: 13px; line-height: 1.7; }
+.merozygote-copy p { margin-bottom: 12px; }
+.merozygote-copy .model-disclaimer { margin-top: 16px; }
+.plasmid-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+#plasmid-status { color: var(--muted); font-size: 11px; }
+.merozygote-chromosome { margin-top: 20px; }
+.plasmid-model { margin-top: 20px; }
+.merozygote-chromosome .model-grid, .plasmid-model .model-grid { grid-template-columns: 1fr; }
+.merozygote-chromosome .control, .plasmid-model .control,
+.merozygote-chromosome .reset-button, .plasmid-model .reset-button { display: none; }
+.merozygote-strands { display: grid; gap: 16px; margin-top: 10px; }
+.merozygote-strand { padding-top: 12px; border-top: 1px solid var(--line); }
+.merozygote-strand:first-child { padding-top: 0; border-top: 0; }
+.merozygote-strand-label { color: #8d978d; font: 8px Consolas, "Courier New", monospace; letter-spacing: .1em; }
+.merozygote-strand .operon { margin-top: 4px; }
+.merozygote-strand .diagram-legend { margin-top: 12px; }
+
 footer { display: flex; justify-content: space-between; padding: 18px 0 24px; border-top: 1px solid var(--line); color: #89938a; font-size: 8px; }
 
 @media (max-width: 960px) {
@@ -256,6 +275,7 @@ footer { display: flex; justify-content: space-between; padding: 18px 0 24px; bo
   .diagram-legend { flex-wrap: wrap; gap: 9px 13px; font-size: 7px; }
   .diagram-status { margin-left: auto; }
   .guide { padding: 58px 0; }
+  .merozygote-section { padding-bottom: 58px; }
   .guide-cards { grid-template-columns: 1fr; gap: 10px; }
   .guide-card { min-height: 0; padding: 18px; }
   .guide-card h3 { margin-top: 12px; }
