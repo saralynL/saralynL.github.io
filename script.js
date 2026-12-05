@@ -2,8 +2,10 @@ const lactose = document.querySelector("#lactose");
 const glucose = document.querySelector("#glucose");
 const lactoseState = document.querySelector("#lactose-state");
 const glucoseState = document.querySelector("#glucose-state");
-const expressionResult = document.querySelector("#expression-result");
-const expressionCaption = document.querySelector("#expression-caption");
+const permeaseExpression = document.querySelector("#permease-expression");
+const permeaseCaption = document.querySelector("#permease-caption");
+const betaGalExpression = document.querySelector("#beta-gal-expression");
+const betaGalCaption = document.querySelector("#beta-gal-caption");
 const repressor = document.querySelector("#repressor");
 const capProtein = document.querySelector("#cap-protein");
 const operon = document.querySelector("#operon");
@@ -22,6 +24,8 @@ const promoter = document.querySelector("#promoter");
 const operator = document.querySelector("#operator");
 const geneY = document.querySelector("#gene-y");
 const proteinSynthesisNote = document.querySelector("#protein-synthesis-note");
+const stepTranscript = document.querySelector("#step-transcript");
+const stepTranscriptList = document.querySelector("#step-transcript-list");
 const previousStepButton = document.querySelector("#previous-step");
 const nextStepButton = document.querySelector("#next-step");
 const genotypeButtons = [...document.querySelectorAll(".genotype-allele")];
@@ -49,6 +53,55 @@ let currentStep = 0;
 let sequenceStepCount = 4;
 const stepAnimations = new Map();
 const stepStatuses = new Map();
+const stepNotes = new Map();
+const transitionNotes = new Map();
+
+function setFormattedText(element, text) {
+  const notation = /([IO])\^([sc])/g;
+  let previousIndex = 0;
+  let match;
+  element.replaceChildren();
+  while ((match = notation.exec(text)) !== null) {
+    element.append(document.createTextNode(text.slice(previousIndex, match.index)));
+    element.append(document.createTextNode(match[1]));
+    const superscript = document.createElement("sup");
+    superscript.textContent = match[2];
+    element.append(superscript);
+    previousIndex = notation.lastIndex;
+  }
+  element.append(document.createTextNode(text.slice(previousIndex)));
+}
+
+function renderStepNotes() {
+  stepTranscriptList.replaceChildren();
+  for (const [step, note] of stepNotes) {
+    const item = document.createElement("li");
+    if (step === currentStep) {
+      item.setAttribute("aria-current", "step");
+    }
+    setFormattedText(item, note);
+    if (transitionNotes.has(step)) {
+      const transitionList = document.createElement("ul");
+      transitionList.className = "step-transition-list";
+      const transitionItem = document.createElement("li");
+      setFormattedText(transitionItem, transitionNotes.get(step));
+      transitionList.append(transitionItem);
+      item.append(transitionList);
+    }
+    stepTranscriptList.append(item);
+  }
+  stepTranscript.hidden = stepNotes.size === 0;
+}
+
+function recordStepNote(step, note) {
+  stepNotes.set(step, note);
+  renderStepNotes();
+}
+
+function recordTransitionNote(afterStep, note) {
+  transitionNotes.set(afterStep, note);
+  renderStepNotes();
+}
 
 function getModelState() {
   const lactoseOn = lactose.getAttribute("aria-pressed") === "true";
@@ -97,6 +150,9 @@ function resetTranscription() {
   isAnimating = false;
   stepAnimations.clear();
   stepStatuses.clear();
+  stepNotes.clear();
+  transitionNotes.clear();
+  renderStepNotes();
   playLabel.textContent = "Start animation";
   animationStatus.textContent = "Ready to begin protein synthesis.";
   updateStepButtons();
@@ -158,6 +214,42 @@ function describeProteinBinding(state) {
   return `${capText}. ${repressorText}.`;
 }
 
+function describeTranslation() {
+  const permeaseFunction = genotype.Y === "Y+" ? "functional" : "nonfunctional";
+  const betaGalFunction = genotype.Z === "Z+" ? "functional" : "nonfunctional";
+  const yAllele = genotype.Y.replace("-", "−");
+  const zAllele = genotype.Z.replace("-", "−");
+  return `The lacY transcript is translated into permease, which is ${permeaseFunction} with ${yAllele}. The lacZ transcript is translated into beta-galactosidase, which is ${betaGalFunction} with ${zAllele}.`;
+}
+
+function updateProductReadout(resultElement, captionElement, locus, gene, product, expression, state) {
+  const allele = genotype[locus];
+  const transcriptionBlocked = !state.promoterFunctional || state.repressorBound;
+  resultElement.textContent = allele === `${locus}-` ? "No expression" : expression;
+
+  if (transcriptionBlocked) {
+    const reason = !state.promoterFunctional
+      ? "P− prevents transcription."
+      : genotype.I === "I^s"
+        ? "I^s remains bound to O+."
+        : "I binds O+ while lactose is absent.";
+    const productStatus = allele === `${locus}-`
+      ? `${gene}− would not produce functional ${product}.`
+      : `No ${product} is produced.`;
+    setFormattedText(captionElement, `${reason} ${productStatus}`);
+  } else {
+    const activationNote = state.capActive
+      ? "Active CAP boosts transcription."
+      : genotype.CAP === "CAP-"
+        ? "CAP− cannot activate transcription."
+        : "Glucose limits CAP activation.";
+    const productStatus = allele === `${locus}-`
+      ? `${gene}− is transcribed, but the ${product} it encodes is nonfunctional.`
+      : `${gene}+ produces functional ${product}.`;
+    setFormattedText(captionElement, `${productStatus} ${activationNote}`);
+  }
+}
+
 function setStepStatus(step, message) {
   const status = `Step ${step} of ${sequenceStepCount}: ${message}`;
   animationStatus.textContent = status;
@@ -183,6 +275,7 @@ async function enterStep(step) {
   try {
     if (step === 1) {
       operon.classList.add("is-producing");
+      recordStepNote(step, "The crp and lacI genes are transcribed, then translated to produce CAP and repressor I.");
       proteinSynthesisNote.hidden = false;
       proteinSynthesisNote.textContent = "The crp and lacI genes are transcribed, then translated to produce CAP and repressor I.";
       setStepStatus(step, "Watch the proteins form, then press Next step when ready.");
@@ -196,6 +289,8 @@ async function enterStep(step) {
 
     if (step === 2) {
       operon.classList.add("is-producing");
+      recordTransitionNote(1, "The proteins move to their regulatory sites according to the genotype and cell conditions.");
+      recordStepNote(step, "CAP and repressor I move to their sites. Whether they bind depends on the genotype and cell conditions.");
       proteinSynthesisNote.hidden = false;
       proteinSynthesisNote.textContent = "The proteins move to their regulatory sites according to the genotype and cell conditions.";
       setStepStatus(step, "CAP and repressor I are moving to their sites.");
@@ -218,12 +313,17 @@ async function enterStep(step) {
         )).finished
       ]);
       operon.classList.remove("is-producing");
-      proteinSynthesisNote.textContent = describeProteinBinding(state);
+      recordStepNote(step, describeProteinBinding(state));
+      setFormattedText(proteinSynthesisNote, describeProteinBinding(state));
       setStepStatus(step, "Protein binding is shown. Press Next step to bring in RNA polymerase.");
       return;
     }
 
     if (step === 3) {
+      recordTransitionNote(2, "RNA polymerase approaches the promoter.");
+      recordStepNote(step, state.promoterFunctional
+        ? "RNA polymerase binds to the functional P+ promoter."
+        : "The P− promoter allele prevents RNA polymerase binding, so transcription cannot start.");
       setStepStatus(step, "RNA polymerase approaches the promoter.");
       const arrival = addAnimation(animations, animateElement(polymerase, [
         { left: "-8%", top: promoterPosition.top, opacity: 0, transform: "scale(.8)" },
@@ -250,7 +350,18 @@ async function enterStep(step) {
       return;
     }
 
+    if (step === 5) {
+      const translationNote = describeTranslation();
+      proteinSynthesisNote.hidden = false;
+      setFormattedText(proteinSynthesisNote, translationNote);
+      recordStepNote(step, translationNote);
+      setStepStatus(step, "Translation is complete; see whether both proteins are functional.");
+      return;
+    }
+
     if (state.repressorBound) {
+      recordTransitionNote(3, "RNA polymerase moves toward the operator.");
+      recordStepNote(step, "The repressor blocks polymerase, which falls off without producing RNA.");
       setStepStatus(step, "RNA polymerase moves toward the operator.");
       await addAnimation(animations, animateElement(polymerase, [
         { ...promoterPosition, opacity: 1, transform: "scale(1)" },
@@ -261,6 +372,8 @@ async function enterStep(step) {
       return;
     }
 
+    recordTransitionNote(3, "RNA polymerase transcribes lacZ and lacY.");
+    recordStepNote(step, "RNA polymerase transcribes lacZ and lacY, building an RNA molecule.");
     setStepStatus(step, "RNA polymerase transcribes lacZ and lacY.");
     await Promise.all([
       addAnimation(animations, animateElement(polymerase, [
@@ -276,6 +389,7 @@ async function enterStep(step) {
         { ...rnaEndLabel, opacity: 1 }
       ], 3200)).finished
     ]);
+    recordStepNote(step, "The transcription run is complete and an RNA molecule has been produced.");
     setStepStatus(step, "Transcription is complete; an RNA molecule has been produced.");
   } finally {
     setAnimationBusy(false);
@@ -284,7 +398,8 @@ async function enterStep(step) {
 
 async function startAnimation() {
   resetTranscription();
-  sequenceStepCount = genotype.P === "P-" ? 3 : 4;
+  const state = getModelState();
+  sequenceStepCount = !state.promoterFunctional ? 3 : state.repressorBound ? 4 : 5;
   sequenceStarted = true;
   updateStepButtons();
   await enterStep(1);
@@ -319,12 +434,13 @@ async function moveToPreviousStep() {
     }
     stepAnimations.delete(leavingStep);
     currentStep -= 1;
+    renderStepNotes();
     if (currentStep === 1) {
       operon.classList.add("is-producing");
       proteinSynthesisNote.textContent = "The crp and lacI genes are transcribed, then translated to produce CAP and repressor I.";
     } else {
       operon.classList.remove("is-producing");
-      proteinSynthesisNote.textContent = describeProteinBinding(getModelState());
+      setFormattedText(proteinSynthesisNote, describeProteinBinding(getModelState()));
     }
     proteinSynthesisNote.hidden = false;
     animationStatus.textContent = stepStatuses.get(currentStep);
@@ -339,7 +455,7 @@ function updateGenotypeButtons() {
     const options = genotypeOptions[locus];
     const currentIndex = options.indexOf(genotype[locus]);
     const nextAllele = options[(currentIndex + 1) % options.length];
-    button.textContent = genotype[locus];
+    setFormattedText(button, genotype[locus]);
     button.setAttribute("aria-label", `${locus} allele ${genotype[locus]}; activate to change to ${nextAllele}`);
     button.title = `Change ${locus} to ${nextAllele}`;
   }
@@ -362,45 +478,41 @@ function updateModel() {
   operon.classList.toggle("is-transcribing", state.promoterFunctional && !state.repressorBound);
 
   if (state.repressorBound) {
-    diagramStatus.textContent = genotype.I === "I^s"
+    setFormattedText(diagramStatus, genotype.I === "I^s"
       ? "I^s bound to operator"
-      : "I bound to operator";
+      : "I bound to operator");
   } else if (genotype.I === "I-") {
     diagramStatus.textContent = "I− cannot bind operator";
   } else if (genotype.O === "O^c") {
-    diagramStatus.textContent = "O^c resists repressor binding";
+    setFormattedText(diagramStatus, "O^c resists repressor binding");
   } else if (state.repressorInduced) {
     diagramStatus.textContent = "I bound to allolactose";
   }
 
-  const nonfunctionalProducts = [];
-  if (genotype.Z === "Z-") {
-    nonfunctionalProducts.push("lacZ");
-  }
-  if (genotype.Y === "Y-") {
-    nonfunctionalProducts.push("lacY");
-  }
-  const productNote = nonfunctionalProducts.length
-    ? ` ${nonfunctionalProducts.join(" and ")} ${nonfunctionalProducts.length === 1 ? "is" : "are"} nonfunctional, preventing functional products even when transcription is permitted.`
-    : "";
-
-  if (!state.promoterFunctional) {
-    expressionResult.textContent = "No expression";
-    expressionCaption.textContent = `P− prevents transcription from starting.${productNote}`;
-  } else if (state.repressorBound) {
-    expressionResult.textContent = "No expression";
-    expressionCaption.textContent = genotype.I === "I^s"
-      ? `I^s remains bound to O+ even when lactose is present.${productNote}`
-      : `I binds O+ and blocks transcription while lactose is absent.${productNote}`;
-  } else if (state.capActive) {
-    expressionResult.textContent = "Enhanced expression";
-    expressionCaption.textContent = `Transcription is permitted and active CAP boosts it.${productNote}`;
-  } else {
-    expressionResult.textContent = "Basal expression";
-    expressionCaption.textContent = genotype.CAP === "CAP-"
-      ? `Transcription is permitted, but CAP− cannot activate it.${productNote}`
-      : `Transcription is permitted, but glucose limits CAP activation.${productNote}`;
-  }
+  const transcriptionBlocked = !state.promoterFunctional || state.repressorBound;
+  const expression = transcriptionBlocked
+    ? "No expression"
+    : state.capActive
+      ? "Enhanced expression"
+      : "Low expression";
+  updateProductReadout(
+    permeaseExpression,
+    permeaseCaption,
+    "Y",
+    "lacY",
+    "permease",
+    expression,
+    state
+  );
+  updateProductReadout(
+    betaGalExpression,
+    betaGalCaption,
+    "Z",
+    "lacZ",
+    "beta-galactosidase",
+    expression,
+    state
+  );
 }
 
 for (const toggle of [lactose, glucose]) {
