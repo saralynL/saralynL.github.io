@@ -325,21 +325,28 @@ async function enterStep(step) {
         ? "RNA polymerase binds to the functional P+ promoter."
         : "The P− promoter allele prevents RNA polymerase binding, so transcription cannot start.");
       setStepStatus(step, "RNA polymerase approaches the promoter.");
+      const polymeraseStagingPosition = { left: promoterPosition.left, top: "54px" };
       const arrival = addAnimation(animations, animateElement(polymerase, [
-        { left: "-8%", top: promoterPosition.top, opacity: 0, transform: "scale(.8)" },
-        { ...promoterPosition, opacity: 1, transform: "scale(1)" }
+        { left: "-8%", top: polymeraseStagingPosition.top, opacity: 0, transform: "scale(.8)" },
+        { ...polymeraseStagingPosition, opacity: 1, transform: "scale(1)" }
       ], 850));
       await arrival.finished;
 
       if (!state.promoterFunctional) {
         const fallOff = addAnimation(animations, animateElement(polymerase, [
-          { ...promoterPosition, opacity: 1, transform: "scale(1)" },
-          { ...promoterPosition, opacity: 1, transform: "translateY(-46px) scale(.8)" }
+          { ...polymeraseStagingPosition, opacity: 1, transform: "scale(1)" },
+          { left: "-8%", top: polymeraseStagingPosition.top, opacity: 0, transform: "scale(.8)" }
         ], 550));
         await fallOff.finished;
         setStepStatus(step, "P− prevents polymerase from binding; transcription cannot start.");
         return;
       }
+
+      const promoterBinding = addAnimation(animations, animateElement(polymerase, [
+        { ...polymeraseStagingPosition, opacity: 1, transform: "scale(1)" },
+        { ...promoterPosition, opacity: 1, transform: "scale(1)" }
+      ], 350));
+      await promoterBinding.finished;
 
       const promoterPause = addAnimation(animations, animateElement(polymerase, [
         { ...promoterPosition, transform: "scale(1)" },
