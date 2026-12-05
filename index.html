@@ -183,37 +183,64 @@
           <h2 id="merozygote-title">Test genotypes with a merozygote.</h2>
         </div>
         <div class="merozygote-copy">
-          <p>A merozygote (partial diploid) has the chromosome’s genes plus a second copy carried on a plasmid. An editable chromosome is shown by default; add a plasmid below it to compare the two lac operons.</p>
-          <p>Both copies share the same cell conditions, so the lactose and glucose switches stay synchronized. Functional CAP and repressor I can act in trans on either copy; promoter P and operator O act in cis on their own DNA strand. A working lacZ or lacY allele on either active copy can contribute its product.</p>
+          <p>A merozygote (partial diploid) has the chromosome’s genes plus a second copy carried on a plasmid. An editable chromosome is shown by default; add a plasmid to compare the two lac operons side by side.</p>
+          <p>Both copies share the same cell conditions, so the lactose and glucose switches below apply to both at once (they are separate from the switches in the model above). Functional CAP and repressor I can act in trans on either copy; promoter P and operator O act in cis on their own DNA strand. A working lacZ or lacY allele on either active copy can contribute its product.</p>
           <p class="model-disclaimer">Overall output combines active copies as a simplified conceptual estimate, not a quantitative measurement of cell-wide production.</p>
         </div>
-        <div class="readout-grid merozygote-readouts" aria-live="polite">
-          <div class="readout">
-            <div class="readout-top">
-              <span class="eyebrow">OVERALL BETA-GALACTOSIDASE EXPRESSION</span>
+        <div class="merozygote-lab">
+          <div class="merozygote-bar">
+            <div class="merozygote-conditions" role="group" aria-labelledby="mero-conditions-label">
+              <div class="merozygote-conditions-head">
+                <span class="eyebrow" id="mero-conditions-label">CONDITIONS · BOTH COPIES</span>
+                <button class="reset-button" id="mero-reset" type="button">Reset <span aria-hidden="true">↺</span></button>
+              </div>
+              <div class="merozygote-switches">
+                <div class="merozygote-switch">
+                  <span class="control-label" id="mero-lactose-label">Lactose</span>
+                  <button class="toggle-button" id="mero-lactose" type="button" aria-pressed="true" aria-labelledby="mero-lactose-label mero-lactose-state">
+                    <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-state" id="mero-lactose-state">On</span>
+                  </button>
+                </div>
+                <div class="merozygote-switch">
+                  <span class="control-label" id="mero-glucose-label">Glucose</span>
+                  <button class="toggle-button" id="mero-glucose" type="button" aria-pressed="true" aria-labelledby="mero-glucose-label mero-glucose-state">
+                    <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-state" id="mero-glucose-state">On</span>
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="readout-copy">
-              <p class="expression-result" id="merozygote-beta-gal-expression">Low expression</p>
-              <div class="readout-caption" id="merozygote-beta-gal-caption">Combined output from active chromosome and plasmid copies.</div>
+            <div class="readout-grid merozygote-readouts" aria-live="polite">
+              <div class="readout">
+                <div class="readout-top">
+                  <span class="eyebrow">OVERALL BETA-GALACTOSIDASE EXPRESSION</span>
+                </div>
+                <div class="readout-copy">
+                  <p class="expression-result" id="merozygote-beta-gal-expression">Low expression</p>
+                  <div class="readout-caption" id="merozygote-beta-gal-caption">Combined output from active chromosome and plasmid copies.</div>
+                </div>
+              </div>
+              <div class="readout">
+                <div class="readout-top">
+                  <span class="eyebrow">OVERALL PERMEASE EXPRESSION</span>
+                </div>
+                <div class="readout-copy">
+                  <p class="expression-result" id="merozygote-permease-expression">Low expression</p>
+                  <div class="readout-caption" id="merozygote-permease-caption">Combined output from active chromosome and plasmid copies.</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="readout">
-            <div class="readout-top">
-              <span class="eyebrow">OVERALL PERMEASE EXPRESSION</span>
-            </div>
-            <div class="readout-copy">
-              <p class="expression-result" id="merozygote-permease-expression">Low expression</p>
-              <div class="readout-caption" id="merozygote-permease-caption">Combined output from active chromosome and plasmid copies.</div>
-            </div>
+          <div class="plasmid-actions">
+            <button class="play-button" id="add-plasmid" type="button" aria-controls="merozygote-diagram-container" aria-expanded="false">＋ Add plasmid strand</button>
+            <span id="plasmid-status" aria-live="polite">Add a plasmid to create a partial diploid cell.</span>
           </div>
+          <p class="merozygote-hint">Click any allele (for example <b>I+</b>) on either strand to cycle its variant. The switches above stay visible as you scroll.</p>
+          <div id="merozygote-diagram-container"></div>
         </div>
         <div id="merozygote-chromosome-container"></div>
-        <div class="plasmid-actions">
-          <button class="play-button" id="add-plasmid" type="button" aria-controls="plasmid-model-container" aria-expanded="false">＋ Add plasmid strand</button>
-          <span id="plasmid-status" aria-live="polite">Add a plasmid to create a partial diploid cell.</span>
-        </div>
         <div id="plasmid-model-container"></div>
-        <div id="merozygote-diagram-container"></div>
       </section>
     </main>
 
