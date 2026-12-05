@@ -120,6 +120,11 @@ h2 { margin-bottom: 0; font: 500 26px Georgia, serif; letter-spacing: -.025em; }
 .toggle-button[aria-pressed="true"] .toggle-thumb { transform: translateX(20px); }
 .toggle-button:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 .control-hint { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.genotype-control { display: grid; gap: 8px; }
+.genotype-loci { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.genotype-allele { padding: 2px 0; border: 0; color: var(--green); background: none; font: 12px Consolas, "Courier New", monospace; cursor: pointer; }
+.genotype-allele:hover { color: #1e4d3b; text-decoration: underline; text-underline-offset: 3px; }
+.genotype-allele:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 2px; }
 
 .reset-button {
   justify-self: start;
@@ -151,26 +156,54 @@ h2 { margin-bottom: 0; font: 500 26px Georgia, serif; letter-spacing: -.025em; }
 .readout-caption { min-height: 17px; margin-top: 11px; color: #68746d; font-size: 11px; line-height: 1.5; }
 
 .diagram-wrap { margin-top: 28px; padding: 19px 18px 14px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
-.diagram-label { display: flex; justify-content: space-between; color: #8d978d; font-size: 8px; }
-.operon { position: relative; margin-top: 39px; padding-top: 25px; }
+.diagram-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.diagram-label { display: flex; flex: 1 1 180px; justify-content: space-between; gap: 20px; color: #8d978d; font-size: 8px; }
+.diagram-actions { display: flex; flex: 1 1 100%; align-items: center; flex-wrap: wrap; gap: 7px; }
+.play-button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--green); background: #fbfcf8; font: 600 10px Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+.play-button:hover:not(:disabled) { background: var(--green-light); }
+.play-button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.play-button:disabled { opacity: .6; cursor: wait; }
+.step-button { display: inline-flex; align-items: center; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; color: var(--green); background: #fbfcf8; font: 600 10px Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+.step-button:hover:not(:disabled) { background: var(--green-light); }
+.step-button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.step-button:disabled { opacity: .5; cursor: default; }
+.play-button[hidden], .step-button[hidden] { display: none; }
+.animation-status { flex: 1 1 100%; min-height: 11px; margin: 2px 0 0; color: var(--muted); font: 9px/1.5 Consolas, "Courier New", monospace; }
+.protein-synthesis-note { margin: 9px 0 0; color: #68746d; font-size: 11px; line-height: 1.5; }
+.operon { position: relative; margin-top: 18px; padding: 25px 0 14px; }
 .operon::before { position: absolute; top: 41px; right: 4%; left: 4%; height: 3px; border-radius: 3px; background: #d6ddd4; content: ""; }
-.gene-row { position: relative; display: grid; grid-template-columns: .75fr 1.1fr 1.05fr 1fr 1fr; gap: 4px; align-items: center; }
+.gene-row { position: relative; display: grid; grid-template-columns: 1fr 1.15fr .75fr 1.1fr 1.05fr 1fr 1fr; gap: 4px; align-items: center; }
 .gene-row > div { display: grid; min-height: 39px; place-content: center; text-align: center; font: 8px Consolas, "Courier New", monospace; letter-spacing: .04em; }
 .regulator { color: var(--blue); line-height: 1.4; }
 .promoter, .operator { border: 1px solid #d7ddd4; border-radius: 3px; color: #69756e; background: #f8faf6; }
 .gene { border-radius: 3px; color: #35674f; background: #e4efe5; font-size: 10px !important; }
+.gene-source { position: relative; }
+.gene-product-arrow { position: absolute; z-index: 1; top: 50%; right: -7px; color: var(--green); font: 12px/1 Arial, sans-serif; opacity: 0; pointer-events: none; transform: translate(-4px, -50%); transition: opacity .2s ease, transform .2s ease; }
+.operon.is-producing .gene-product-arrow { opacity: 1; transform: translate(3px, -50%); }
+.gene-cap { color: #456b87; background: #e5edf2; }
+.gene-i { color: #8a6c45; background: #f3ead9; }
 .gene-y { color: #6a7750; background: #edf0dc; }
 .protein { position: absolute; z-index: 1; display: grid; place-items: center; border-radius: 50%; font: 8px Consolas, "Courier New", monospace; transition: opacity .25s ease, transform .25s ease; }
-.cap-protein { top: -13px; left: 8%; width: 36px; height: 25px; border-radius: 13px; color: #fff; background: var(--blue); opacity: .15; transform: translateY(13px); }
-.repressor { position: absolute; z-index: 2; top: -15px; left: 35%; display: grid; width: 34px; height: 34px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--orange); box-shadow: 0 0 0 1px #d57949; font: 7px Consolas, "Courier New", monospace; transition: opacity .25s ease, transform .25s ease; }
-.repressor.is-released { opacity: .2; transform: translateY(-18px) scale(.8); }
+.cap-protein { top: 27px; left: 35%; width: 34px; height: 34px; border: 2px solid #fff; color: #fff; background: var(--blue); box-shadow: 0 0 0 1px var(--blue); opacity: .15; transform: translateY(-27px); }
+.repressor { position: absolute; z-index: 2; top: 24px; left: 63%; display: grid; width: 34px; height: 34px; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--orange); box-shadow: 0 0 0 1px #d57949; font: 7px Consolas, "Courier New", monospace; transition: opacity .25s ease, transform .25s ease; }
+.repressor-label { position: relative; z-index: 1; }
+.repressor-ligand { position: absolute; z-index: 2; top: 20px; left: 21px; display: grid; width: 29px; height: 13px; place-items: center; border: 1px solid #fff; border-radius: 8px; color: var(--green); background: var(--green-light); font: 6px Consolas, "Courier New", monospace; opacity: 0; transition: opacity .2s ease; }
+.repressor.is-released { opacity: 1; transform: translateY(-35px) scale(.9); }
+.repressor.is-unbound { transform: translateY(-35px) scale(.9); }
+.repressor.is-inactive { opacity: .35; }
+.repressor.is-released .repressor-ligand { opacity: 1; }
+.operon.is-producing .repressor-ligand { opacity: 0; }
 .cap-protein.is-active { opacity: 1; transform: translateY(0); }
+.transcription-polymerase { position: absolute; z-index: 4; top: 20px; left: -8%; display: grid; width: 42px; height: 42px; place-content: center; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--blue); box-shadow: 0 0 0 1px var(--blue); font: 7px/1.1 Consolas, "Courier New", monospace; text-align: center; opacity: 0; pointer-events: none; }
+.nascent-rna { position: absolute; z-index: 1; top: 70px; left: 26%; width: 0; height: 3px; border-radius: 2px; background: repeating-linear-gradient(to right, var(--green) 0 4px, #78a68b 4px 7px); opacity: 0; pointer-events: none; }
+.rna-label { position: absolute; z-index: 1; top: 61px; left: 26%; color: var(--green); font: 8px Consolas, "Courier New", monospace; opacity: 0; pointer-events: none; }
 .transcription-arrow { position: absolute; top: -22px; right: 1%; color: var(--green); font-size: 17px; opacity: 0; transition: opacity .25s ease; }
 .operon.is-transcribing .transcription-arrow { opacity: 1; }
 .diagram-legend { display: flex; align-items: center; gap: 17px; margin-top: 22px; color: #78827a; font-size: 8px; letter-spacing: .03em; }
 .legend-swatch { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; vertical-align: -1px; }
 .repressor-swatch { background: var(--orange); }
 .cap-swatch { background: var(--blue); }
+.allolactose-swatch { border: 1px solid var(--green); background: var(--green-light); }
 .diagram-status { margin-left: auto; color: var(--ink); }
 .model-disclaimer { margin: 12px 0 0; color: #929b91; font-size: 10px; line-height: 1.5; }
 
@@ -198,7 +231,9 @@ footer { display: flex; justify-content: space-between; padding: 18px 0 24px; bo
   .model-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
   .readout { min-height: 170px; }
   .diagram-wrap { padding: 15px 11px 12px; }
-  .gene-row { grid-template-columns: .68fr 1.05fr 1fr .85fr .85fr; gap: 2px; }
+  .diagram-label { flex: 1 1 140px; }
+  .animation-status { font-size: 8px; }
+  .gene-row { grid-template-columns: 1.05fr 1.2fr .68fr 1.05fr 1fr .85fr .85fr; gap: 2px; }
   .gene-row > div { min-height: 35px; font-size: 7px; }
   .gene { font-size: 9px !important; }
   .diagram-legend { flex-wrap: wrap; gap: 9px 13px; font-size: 7px; }
