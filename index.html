@@ -75,13 +75,24 @@
             <button class="reset-button" id="reset" type="button">Reset conditions <span aria-hidden="true">↺</span></button>
           </div>
 
-          <div class="readout">
-            <div class="readout-top">
-              <span class="eyebrow">PREDICTED EXPRESSION</span>
+          <div class="readout-grid" aria-live="polite">
+            <div class="readout">
+              <div class="readout-top">
+                <span class="eyebrow">PREDICTED BETA-GALACTOSIDASE EXPRESSION</span>
+              </div>
+              <div class="readout-copy">
+                <p class="expression-result" id="beta-gal-expression">Low expression</p>
+                <div class="readout-caption" id="beta-gal-caption">lacZ+ produces functional beta-galactosidase.</div>
+              </div>
             </div>
-            <div class="readout-copy" aria-live="polite">
-              <p class="expression-result" id="expression-result">Low level expression</p>
-              <div class="readout-caption" id="expression-caption">Lactose releases the repressor, but glucose limits CAP activation.</div>
+            <div class="readout">
+              <div class="readout-top">
+                <span class="eyebrow">PREDICTED PERMEASE EXPRESSION</span>
+              </div>
+              <div class="readout-copy">
+                <p class="expression-result" id="permease-expression">Low expression</p>
+                <div class="readout-caption" id="permease-caption">lacY+ produces functional permease.</div>
+              </div>
             </div>
           </div>
         </div>
@@ -133,6 +144,11 @@
             <span class="diagram-status" id="diagram-status">Repressor bound</span>
           </div>
         </div>
+
+          <section class="step-transcript" id="step-transcript" aria-labelledby="step-transcript-title" hidden>
+            <h3 id="step-transcript-title">Step-by-step notes</h3>
+            <ol id="step-transcript-list" aria-live="polite"></ol>
+          </section>
 
         <p class="model-disclaimer">A simplified teaching model—not a quantitative prediction of gene expression in a real cell.</p>
       </section>
