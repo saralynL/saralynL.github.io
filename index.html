@@ -45,7 +45,7 @@
                   <span class="toggle-state" id="lactose-state">On</span>
                 </button>
               </div>
-              <p class="control-hint">Lactose on releases the repressor; lactose off leaves it blocking the operator.</p>
+              <p class="control-hint">Lactose produces allolactose, which binds repressor I and releases it from the operator.</p>
             </div>
 
             <div class="control">
@@ -73,11 +73,27 @@
         </div>
 
         <div class="diagram-wrap">
-          <div class="diagram-label"><span>DNA</span><span>THE LAC OPERON</span></div>
+          <div class="diagram-toolbar">
+            <div class="diagram-label"><span>DNA</span><span>THE LAC OPERON</span></div>
+            <div class="diagram-actions">
+              <button class="play-button" id="play-transcription" type="button">
+                <span aria-hidden="true">▶</span>
+                <span id="play-label">Play transcription</span>
+              </button>
+              <span class="animation-status" id="animation-status" aria-live="polite">Ready to transcribe</span>
+            </div>
+          </div>
           <div class="operon" id="operon">
             <div class="protein cap-protein" id="cap-protein" aria-hidden="true">CAP</div>
-            <div class="repressor" id="repressor" aria-hidden="true"><span>REP</span></div>
+            <div class="repressor" id="repressor" aria-hidden="true">
+              <span class="repressor-label">I</span>
+              <span class="repressor-ligand">ALLO</span>
+            </div>
+            <div class="transcription-polymerase" id="transcription-polymerase" aria-hidden="true">RNA<br>POL</div>
+            <span class="nascent-rna" id="nascent-rna" aria-hidden="true"></span>
+            <span class="rna-label" id="rna-label" aria-hidden="true">RNA</span>
             <div class="gene-row">
+              <div class="gene gene-i">lacI</div>
               <div class="regulator">CAP<br>site</div>
               <div class="promoter">PROMOTER</div>
               <div class="operator">OPERATOR</div>
@@ -87,8 +103,9 @@
             </div>
           </div>
           <div class="diagram-legend">
-            <span><i class="legend-swatch repressor-swatch"></i> Repressor</span>
+            <span><i class="legend-swatch repressor-swatch"></i> Repressor I</span>
             <span><i class="legend-swatch cap-swatch"></i> CAP activator</span>
+            <span><i class="legend-swatch allolactose-swatch"></i> Allolactose</span>
             <span class="diagram-status" id="diagram-status">Repressor bound</span>
           </div>
         </div>
