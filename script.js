@@ -13,8 +13,22 @@ const merozygoteExpressionElements = {
     product: "beta-galactosidase"
   }
 };
-let sharedLactoseOn = true;
-let sharedGlucoseOn = true;
+// Section 1 and section 3 each have their own lactose/glucose conditions.
+const environments = {
+  single: { lactoseOn: true, glucoseOn: true },
+  merozygote: { lactoseOn: true, glucoseOn: true }
+};
+const merozygoteSwitches = {
+  lactose: {
+    button: document.querySelector("#mero-lactose"),
+    state: document.querySelector("#mero-lactose-state")
+  },
+  glucose: {
+    button: document.querySelector("#mero-glucose"),
+    state: document.querySelector("#mero-glucose-state")
+  }
+};
+const merozygoteResetButton = document.querySelector("#mero-reset");
 let addPlasmidButton;
 let plasmidAdded = false;
 let activeAnimationCount = 0;
@@ -60,13 +74,24 @@ function updateMerozygoteReadouts() {
   }
 }
 
-function updateSharedEnvironment(lactoseOn, glucoseOn) {
-  sharedLactoseOn = lactoseOn;
-  sharedGlucoseOn = glucoseOn;
-  for (const model of modelInstances) {
-    model.setEnvironment(sharedLactoseOn, sharedGlucoseOn);
+function syncMerozygoteSwitches() {
+  const { lactoseOn, glucoseOn } = environments.merozygote;
+  for (const [name, isOn] of [["lactose", lactoseOn], ["glucose", glucoseOn]]) {
+    merozygoteSwitches[name].button.setAttribute("aria-pressed", String(isOn));
+    merozygoteSwitches[name].state.textContent = isOn ? "On" : "Off";
   }
-  for (const model of modelInstances) {
+}
+
+function updateEnvironment(group, lactoseOn, glucoseOn) {
+  environments[group] = { lactoseOn, glucoseOn };
+  const groupModels = modelInstances.filter((model) => model.group === group);
+  for (const model of groupModels) {
+    model.setEnvironment(lactoseOn, glucoseOn);
+  }
+  if (group === "merozygote") {
+    syncMerozygoteSwitches();
+  }
+  for (const model of groupModels) {
     model.updateModel();
   }
 }
@@ -277,6 +302,9 @@ function setSharedAnimationBusy(busy) {
   const animationBusy = activeAnimationCount > 0;
   for (const model of modelInstances) {
     model.setControlsDisabled(animationBusy);
+  }
+  for (const control of [merozygoteSwitches.lactose.button, merozygoteSwitches.glucose.button, merozygoteResetButton]) {
+    control.disabled = animationBusy;
   }
   if (addPlasmidButton) {
     addPlasmidButton.disabled = animationBusy || plasmidAdded;
@@ -810,6 +838,7 @@ function initializeModel(root, idPrefix, modelGroup, label) {
       const currentIndex = options.indexOf(genotype[locus]);
       const nextAllele = options[(currentIndex + 1) % options.length];
       setFormattedText(button, genotype[locus]);
+      button.classList.toggle("is-mutant", genotype[locus] !== `${locus}+`);
       button.setAttribute("aria-label", `${locus} allele ${genotype[locus]}; activate to change to ${nextAllele}`);
       button.title = `Change ${locus} to ${nextAllele}`;
     }
@@ -878,9 +907,11 @@ function initializeModel(root, idPrefix, modelGroup, label) {
     toggle.addEventListener("click", () => {
       const isOn = toggle.getAttribute("aria-pressed") === "true";
       const nextValue = !isOn;
-      updateSharedEnvironment(
-        toggle === lactose ? nextValue : sharedLactoseOn,
-        toggle === glucose ? nextValue : sharedGlucoseOn
+      const current = environments[modelGroup];
+      updateEnvironment(
+        modelGroup,
+        toggle === lactose ? nextValue : current.lactoseOn,
+        toggle === glucose ? nextValue : current.glucoseOn
       );
     });
   }
@@ -923,7 +954,7 @@ function initializeModel(root, idPrefix, modelGroup, label) {
     }
   });
   resetButton.addEventListener("click", () => {
-    updateSharedEnvironment(true, true);
+    updateEnvironment(modelGroup, true, true);
   });
 
   return {
@@ -1079,7 +1110,7 @@ const merozygoteChromosomeModel = initializeModel(
   "Chromosome"
 );
 modelInstances.push(merozygoteChromosomeModel);
-merozygoteChromosomeModel.setEnvironment(sharedLactoseOn, sharedGlucoseOn);
+merozygoteChromosomeModel.setEnvironment(environments.merozygote.lactoseOn, environments.merozygote.glucoseOn);
 refreshModelGroup("merozygote");
 
 const merozygoteDiagramContainer = document.querySelector("#merozygote-diagram-container");
@@ -1097,16 +1128,35 @@ function appendMerozygoteStrand(modelRoot, strandName) {
   const strandLabel = document.createElement("div");
   strandLabel.className = "merozygote-strand-label";
   strandLabel.textContent = strandName;
+  const strandHeader = document.createElement("div");
+  strandHeader.className = "merozygote-strand-header";
+  strandHeader.append(strandLabel, modelRoot.querySelector(".genotype-control"));
   strand.append(
-    strandLabel,
+    strandHeader,
     modelRoot.querySelector(".operon"),
     modelRoot.querySelector(".diagram-legend")
   );
   sharedStrands.append(strand);
+  // Everything useful has been moved into the shared diagram; hide the leftover shell.
+  modelRoot.hidden = true;
 }
 
 appendMerozygoteStrand(merozygoteChromosomeRoot, "CHROMOSOME DNA");
 merozygoteDiagramContainer.append(sharedDiagram, sharedTranscript);
+
+for (const [name, { button }] of Object.entries(merozygoteSwitches)) {
+  button.addEventListener("click", () => {
+    const current = environments.merozygote;
+    updateEnvironment(
+      "merozygote",
+      name === "lactose" ? !current.lactoseOn : current.lactoseOn,
+      name === "glucose" ? !current.glucoseOn : current.glucoseOn
+    );
+  });
+}
+merozygoteResetButton.addEventListener("click", () => {
+  updateEnvironment("merozygote", true, true);
+});
 
 addPlasmidButton = document.querySelector("#add-plasmid");
 const plasmidStatus = document.querySelector("#plasmid-status");
@@ -1127,7 +1177,7 @@ addPlasmidButton.addEventListener("click", () => {
 
   const plasmidModel = initializeModel(plasmidRoot, "plasmid-", "merozygote", "Plasmid");
   modelInstances.push(plasmidModel);
-  plasmidModel.setEnvironment(sharedLactoseOn, sharedGlucoseOn);
+  plasmidModel.setEnvironment(environments.merozygote.lactoseOn, environments.merozygote.glucoseOn);
   refreshModelGroup("merozygote");
 
   appendMerozygoteStrand(plasmidRoot, "PLASMID DNA");

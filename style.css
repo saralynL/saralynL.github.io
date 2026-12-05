@@ -236,11 +236,6 @@ h2 { margin-bottom: 0; font: 500 26px Georgia, serif; letter-spacing: -.025em; }
 .merozygote-copy .model-disclaimer { margin-top: 16px; }
 .plasmid-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 #plasmid-status { color: var(--muted); font-size: 11px; }
-.merozygote-chromosome { margin-top: 20px; }
-.plasmid-model { margin-top: 20px; }
-.merozygote-chromosome .model-grid, .plasmid-model .model-grid { grid-template-columns: 1fr; }
-.merozygote-chromosome .control, .plasmid-model .control,
-.merozygote-chromosome .reset-button, .plasmid-model .reset-button { display: none; }
 .merozygote-strands { display: grid; gap: 16px; margin-top: 10px; }
 .merozygote-strand { padding-top: 12px; border-top: 1px solid var(--line); }
 .merozygote-strand:first-child { padding-top: 0; border-top: 0; }
@@ -248,10 +243,41 @@ h2 { margin-bottom: 0; font: 500 26px Georgia, serif; letter-spacing: -.025em; }
 .merozygote-strand .operon { margin-top: 4px; }
 .merozygote-strand .diagram-legend { margin-top: 12px; }
 
+/* Section 3 workbench: sticky conditions bar + diagram with in-strand genotype editors */
+.merozygote-lab { margin-top: 20px; padding-bottom: 18px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcf8; box-shadow: 0 14px 40px #26362a0a; }
+.merozygote-lab > :not(.merozygote-bar) { margin-inline: 18px; }
+.merozygote-lab .diagram-wrap { margin-top: 12px; }
+.merozygote-lab .plasmid-actions { margin-top: 16px; }
+.merozygote-hint { margin: 8px 18px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.merozygote-bar { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: minmax(210px, 260px) minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; background: #fbfcf8; box-shadow: 0 6px 14px #26362a0d; }
+.merozygote-conditions-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.merozygote-conditions-head .eyebrow { margin: 0; font-size: 9px; }
+.merozygote-conditions-head .reset-button { padding: 2px 0; font-size: 11px; }
+.merozygote-switches { display: grid; gap: 2px; }
+.merozygote-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.readout-grid.merozygote-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.merozygote-readouts .readout { min-height: 0; padding: 10px 14px; }
+.merozygote-readouts .readout-top .eyebrow { font-size: 8px; }
+.merozygote-readouts .readout-copy { margin-top: 6px; }
+.merozygote-readouts .expression-result { font-size: clamp(18px, 2.2vw, 24px); }
+.merozygote-readouts .readout-caption { min-height: 0; margin-top: 6px; font-size: 10px; }
+.merozygote-strand-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; }
+.merozygote-strand .genotype-control { display: flex; align-items: center; }
+.merozygote-strand .genotype-control > .control-label, .merozygote-strand .control-hint { display: none; }
+.merozygote-strand .genotype-loci { gap: 5px; }
+.merozygote-strand .genotype-allele { min-width: 42px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: #fbfcf8; }
+.merozygote-strand .genotype-allele:hover:not(:disabled) { background: var(--green-light); text-decoration: none; }
+.merozygote-strand .genotype-allele.is-mutant { border-color: #e6bfa8; color: #a8532a; background: #fbf1ea; }
+.merozygote-strand .genotype-allele sup { font-size: .75em; }
+.toggle-button:disabled, .genotype-allele:disabled, .reset-button:disabled { opacity: .5; cursor: default; }
+
 footer { display: flex; justify-content: space-between; padding: 18px 0 24px; border-top: 1px solid var(--line); color: #89938a; font-size: 8px; }
 
 @media (max-width: 960px) {
   .readout-grid { grid-template-columns: 1fr; }
+  .merozygote-bar { grid-template-columns: 1fr; gap: 10px; }
+  .merozygote-switches { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .merozygote-readouts .readout-caption { display: none; }
 }
 
 @media (max-width: 680px) {
@@ -276,10 +302,21 @@ footer { display: flex; justify-content: space-between; padding: 18px 0 24px; bo
   .diagram-status { margin-left: auto; }
   .guide { padding: 58px 0; }
   .merozygote-section { padding-bottom: 58px; }
+  .merozygote-lab > :not(.merozygote-bar) { margin-inline: 12px; }
+  .merozygote-hint { margin-inline: 12px; }
+  .merozygote-bar { padding: 10px 12px; }
+  .merozygote-switch { justify-content: flex-start; gap: 10px; }
+  .merozygote-readouts .readout { padding: 8px 10px; }
+  .merozygote-readouts .readout-top .eyebrow { font-size: 7px; letter-spacing: .05em; }
+  .merozygote-readouts .expression-result { font-size: 17px; }
   .guide-cards { grid-template-columns: 1fr; gap: 10px; }
   .guide-card { min-height: 0; padding: 18px; }
   .guide-card h3 { margin-top: 12px; }
   footer { gap: 15px; font-size: 7px; }
+}
+
+@media (max-height: 560px) {
+  .merozygote-bar { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {
