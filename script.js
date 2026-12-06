@@ -30,7 +30,7 @@ const merozygoteSwitches = {
 };
 const merozygoteResetButton = document.querySelector("#mero-reset");
 let addPlasmidButton;
-let plasmidAdded = false;
+let removePlasmidButton;
 let activeAnimationCount = 0;
 
 function updateMerozygoteReadouts() {
@@ -49,23 +49,29 @@ function updateMerozygoteReadouts() {
     const expressingCopies = transcribedCopies.filter(({ genotype }) =>
       genotype[locus] === `${locus}+`
     );
-    const totalOutput = expressingCopies.reduce(
-      (total, { state }) => total + (state.capActive ? 2 : 1),
-      0
-    );
+    // No expression: nothing functional is transcribed (P-, repressor bound, or Z-/Y-).
+    // Enhanced: a functional product is made AND functional CAP can act on the CAP site
+    //           (CAP+ on either copy, glucose off). Low: made, but CAP is not enhancing.
+    const capEnhancing = expressingCopies.some(({ state }) => state.capActive);
 
-    elements.result.textContent = totalOutput === 0
+    elements.result.textContent = expressingCopies.length === 0
       ? "No expression"
-      : totalOutput === 1
-        ? "Low expression"
-        : "Enhanced expression";
+      : capEnhancing
+        ? "Enhanced expression"
+        : "Low expression";
 
     if (expressingCopies.length > 0) {
       const sourceLabels = expressingCopies.map(({ label }) => label.toLowerCase());
       const sources = sourceLabels.length === 2
         ? `${sourceLabels[0]} and ${sourceLabels[1]}`
         : `the ${sourceLabels[0]}`;
-      elements.caption.textContent = `Functional ${elements.product} is produced from ${sources} ${sourceLabels.length === 1 ? "copy" : "copies"}.`;
+      const capState = expressingCopies[0].state;
+      const capNote = capState.capActive
+        ? "Active CAP boosts transcription."
+        : !capState.functionalCAPPresent
+          ? "No functional CAP is available to activate transcription."
+          : "Glucose limits CAP activation.";
+      elements.caption.textContent = `Functional ${elements.product} is produced from ${sources} ${sourceLabels.length === 1 ? "copy" : "copies"}. ${capNote}`;
     } else if (transcribedCopies.length > 0) {
       elements.caption.textContent = `Only nonfunctional ${elements.gene} copies are transcribed; no functional ${elements.product} is produced.`;
     } else {
@@ -306,8 +312,10 @@ function setSharedAnimationBusy(busy) {
   for (const control of [merozygoteSwitches.lactose.button, merozygoteSwitches.glucose.button, merozygoteResetButton]) {
     control.disabled = animationBusy;
   }
-  if (addPlasmidButton) {
-    addPlasmidButton.disabled = animationBusy || plasmidAdded;
+  for (const button of [addPlasmidButton, removePlasmidButton]) {
+    if (button) {
+      button.disabled = animationBusy;
+    }
   }
 }
 
@@ -1137,8 +1145,10 @@ function appendMerozygoteStrand(modelRoot, strandName) {
     modelRoot.querySelector(".diagram-legend")
   );
   sharedStrands.append(strand);
+  strand.dataset.strand = strandName;
   // Everything useful has been moved into the shared diagram; hide the leftover shell.
   modelRoot.hidden = true;
+  return strand;
 }
 
 appendMerozygoteStrand(merozygoteChromosomeRoot, "CHROMOSOME DNA");
@@ -1159,11 +1169,31 @@ merozygoteResetButton.addEventListener("click", () => {
 });
 
 addPlasmidButton = document.querySelector("#add-plasmid");
+removePlasmidButton = document.querySelector("#remove-plasmid");
 const plasmidStatus = document.querySelector("#plasmid-status");
 const plasmidContainer = document.querySelector("#plasmid-model-container");
+let plasmidModel = null;
+let plasmidRoot = null;
+let plasmidStrand = null;
+
+function setPlasmidPresent(present) {
+  addPlasmidButton.hidden = present;
+  removePlasmidButton.hidden = !present;
+  addPlasmidButton.setAttribute("aria-expanded", String(present));
+  removePlasmidButton.setAttribute("aria-expanded", String(present));
+  sharedDiagram.querySelector(".diagram-label span:last-child").textContent = present
+    ? "CHROMOSOME + PLASMID"
+    : "CHROMOSOME ONLY";
+  plasmidStatus.textContent = present
+    ? "The plasmid has its own editable genotype; both DNA copies share one animation."
+    : "Add a plasmid to create a partial diploid cell.";
+}
 
 addPlasmidButton.addEventListener("click", () => {
-  const plasmidRoot = cloneModelRoot(
+  if (plasmidModel) {
+    return;
+  }
+  plasmidRoot = cloneModelRoot(
     chromosomeRoot,
     "plasmid-",
     "plasmid-model",
@@ -1175,12 +1205,12 @@ addPlasmidButton.addEventListener("click", () => {
   );
   plasmidContainer.append(plasmidRoot);
 
-  const plasmidModel = initializeModel(plasmidRoot, "plasmid-", "merozygote", "Plasmid");
+  plasmidModel = initializeModel(plasmidRoot, "plasmid-", "merozygote", "Plasmid");
   modelInstances.push(plasmidModel);
   plasmidModel.setEnvironment(environments.merozygote.lactoseOn, environments.merozygote.glucoseOn);
   refreshModelGroup("merozygote");
 
-  appendMerozygoteStrand(plasmidRoot, "PLASMID DNA");
+  plasmidStrand = appendMerozygoteStrand(plasmidRoot, "PLASMID DNA");
   plasmidRoot.querySelector(".diagram-wrap").remove();
   plasmidRoot.querySelector(".step-transcript").remove();
   const plasmidDisclaimer = plasmidRoot.querySelector(".model-disclaimer");
@@ -1188,10 +1218,23 @@ addPlasmidButton.addEventListener("click", () => {
     plasmidDisclaimer.remove();
   }
 
-  plasmidAdded = true;
-  addPlasmidButton.disabled = true;
-  addPlasmidButton.textContent = "Plasmid strand added";
-  addPlasmidButton.setAttribute("aria-expanded", "true");
-  sharedDiagram.querySelector(".diagram-label span:last-child").textContent = "CHROMOSOME + PLASMID";
-  plasmidStatus.textContent = "The plasmid has its own editable genotype; both DNA copies share one animation.";
+  setPlasmidPresent(true);
+  removePlasmidButton.focus();
+});
+
+removePlasmidButton.addEventListener("click", () => {
+  if (!plasmidModel) {
+    return;
+  }
+  modelInstances.splice(modelInstances.indexOf(plasmidModel), 1);
+  plasmidStrand.remove();
+  plasmidRoot.remove();
+  plasmidModel = null;
+  plasmidRoot = null;
+  plasmidStrand = null;
+
+  setPlasmidPresent(false);
+  // Re-evaluate the chromosome alone; this also resets any animation in progress.
+  refreshModelGroup("merozygote");
+  addPlasmidButton.focus();
 });
