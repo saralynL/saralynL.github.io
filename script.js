@@ -258,16 +258,16 @@ async function advanceMerozygoteAnimation() {
     for (const target of copies) {
       const state = target.getModelState();
       const genotype = target.getGenotype();
-      if (genotype.CAP === "CAP-" && state.capActive) {
+      if (genotype.CAP === "CAP-" && state.functionalCAPPresent) {
         const donor = copies.find((copy) => copy !== target && copy.getGenotype().CAP === "CAP+");
         if (donor) {
-          actions.push(donor.animateTransActingProteinTo(target, "CAP"));
+          actions.push(donor.animateTransActingProteinTo(target, "CAP", state.capActive));
         }
       }
-      if (genotype.I === "I-" && state.repressorBound) {
+      if (genotype.I === "I-" && state.functionalRepressorPresent) {
         const donor = copies.find((copy) => copy !== target && copy.getGenotype().I !== "I-");
         if (donor) {
-          actions.push(donor.animateTransActingProteinTo(target, "I"));
+          actions.push(donor.animateTransActingProteinTo(target, "I", state.repressorBound));
         }
       }
     }
@@ -332,6 +332,26 @@ function initializeModel(root, idPrefix, modelGroup, label) {
   const repressor = find("repressor");
   const capProtein = find("cap-protein");
   const operon = find("operon");
+  // Short explanations beside a CAP / repressor that is functional but not acting. Merozygote strands only.
+  const capNote = document.createElement("span");
+  capNote.className = "operon-note cap-note";
+  capNote.textContent = "CAP is functional, but does not enhance transcription, since cAMP is low.";
+  capNote.hidden = true;
+  const repressorNote = document.createElement("span");
+  repressorNote.className = "operon-note repressor-note";
+  repressorNote.textContent = "Repressor is functional, but bound to allolactose, so it cannot bind the operator.";
+  repressorNote.hidden = true;
+  if (modelGroup === "merozygote") {
+    operon.append(capNote, repressorNote);
+  }
+
+  // Shown when idle and from step 2 on (proteins have gone to their sites); hidden at step 1 while they are made.
+  function updateOperonNotes() {
+    const state = getModelState();
+    const visibleNow = modelGroup === "merozygote" && (currentStep === 0 || currentStep >= 2);
+    capNote.hidden = !(visibleNow && state.functionalCAPPresent && !state.capActive);
+    repressorNote.hidden = !(visibleNow && state.repressorInduced);
+  }
   const diagramStatus = find("diagram-status");
   const playButton = find("play-transcription");
   const playLabel = find("play-label");
@@ -482,6 +502,8 @@ function initializeModel(root, idPrefix, modelGroup, label) {
     }
     transActingProteins.clear();
     operon.classList.remove("is-producing");
+    capNote.hidden = true;
+    repressorNote.hidden = true;
     capProtein.style.opacity = genotype.CAP === "CAP+" ? "" : "0";
     repressor.style.opacity = genotype.I !== "I-" ? "" : "0";
     proteinSynthesisNote.hidden = true;
@@ -610,6 +632,7 @@ function initializeModel(root, idPrefix, modelGroup, label) {
     const state = getModelState();
     const animations = [];
     currentStep = step;
+    updateOperonNotes();
     stepAnimations.set(step, animations);
     setAnimationBusy(true);
 
@@ -824,6 +847,7 @@ function initializeModel(root, idPrefix, modelGroup, label) {
       }
       stepAnimations.delete(leavingStep);
       currentStep -= 1;
+      updateOperonNotes();
       renderStepNotes();
       if (currentStep === 1) {
         operon.classList.add("is-producing");
@@ -860,13 +884,22 @@ function initializeModel(root, idPrefix, modelGroup, label) {
     glucoseState.textContent = state.glucoseOn ? "On" : "Off";
     updateGenotypeButtons();
 
-    repressor.classList.toggle("is-released", genotype.I !== "I-" && state.repressorInduced);
+    // A copy with I- or CAP- has no protein of its own, but functional protein made by the
+    // other copy acts on it in trans. Show it in place now, as the animation does at step 2.
+    // Functional repressor acts in trans, so every copy shows it: on the operator when it binds,
+    // raised (with allolactose, if released) when it cannot.
+    const repressorShown = state.functionalRepressorPresent;
+    // Functional CAP acts in trans, so every copy shows it. It is faint unless glucose is off.
+    const capShown = state.functionalCAPPresent;
+
+    repressor.classList.toggle("is-released", repressorShown && state.repressorInduced);
     repressor.classList.toggle("is-unbound", !state.repressorBound);
-    repressor.classList.toggle("is-inactive", genotype.I === "I-");
-    repressor.style.transform = state.repressorBound && genotype.I !== "I-" ? "" : "translateY(-35px) scale(.9)";
-    repressor.style.opacity = genotype.I !== "I-" ? "" : "0";
-    capProtein.classList.toggle("is-active", genotype.CAP === "CAP+" && state.capActive);
-    capProtein.style.opacity = genotype.CAP === "CAP+" ? "" : "0";
+    repressor.classList.toggle("is-inactive", !repressorShown);
+    repressor.style.transform = state.repressorBound && repressorShown ? "" : "translateY(-35px) scale(.9)";
+    repressor.style.opacity = repressorShown ? "" : "0";
+    capProtein.classList.toggle("is-active", capShown && state.capActive);
+    capProtein.style.opacity = capShown ? "" : "0";
+    updateOperonNotes();
     operon.classList.toggle("is-transcribing", state.promoterFunctional && !state.repressorBound);
 
     if (state.repressorBound) {
@@ -997,7 +1030,7 @@ function initializeModel(root, idPrefix, modelGroup, label) {
     getBindingSite(proteinType) {
       return proteinType === "CAP" ? capSite : operator;
     },
-    async animateTransActingProteinTo(targetModel, proteinType) {
+    async animateTransActingProteinTo(targetModel, proteinType, engaged = true) {
       const sourceProtein = proteinType === "CAP" ? capProtein : repressor;
       const sourceGene = proteinType === "CAP" ? capGene : laciGene;
       const movingProtein = sourceProtein.cloneNode(true);
@@ -1013,9 +1046,17 @@ function initializeModel(root, idPrefix, modelGroup, label) {
         targetModel.getBindingSite(proteinType),
         movingProtein
       );
+      // Where it rests matches a protein made on this copy: CAP without cAMP is faint and raised;
+      // a repressor that is not bound to the operator is raised.
+      let resting = { opacity: 1, transform: "none" };
+      if (!engaged) {
+        resting = proteinType === "CAP"
+          ? { opacity: 0.15, transform: "translateY(-27px)" }
+          : { opacity: 1, transform: "translateY(-35px) scale(.9)" };
+      }
       const animation = animateElement(movingProtein, [
         { ...sourcePosition, opacity: 0, transform: "none" },
-        { ...targetPosition, opacity: 1, transform: "none" }
+        { ...targetPosition, ...resting }
       ], 1600);
       const animations = stepAnimations.get(2) || [];
       animations.push(animation);
